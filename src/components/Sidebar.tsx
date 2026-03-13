@@ -23,6 +23,11 @@ export function Sidebar({ conversations, activeId, onSelect, onNew, onDelete }: 
         </button>
       </div>
 
+      {/* Recent label */}
+      <div className="px-3 pb-1">
+        <span className="text-xs text-gray-500 font-medium uppercase tracking-wider">Recent</span>
+      </div>
+
       {/* Conversation list */}
       <nav className="flex-1 overflow-y-auto px-2 space-y-0.5">
         {conversations.map(conv => (
