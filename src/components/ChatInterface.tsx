@@ -118,7 +118,7 @@ export function ChatInterface() {
           onChange={e => setInput(e.target.value)}
           onKeyDown={handleKeyDown}
           disabled={isLoading}
-          placeholder="输入消息… (Enter 发送，Shift+Enter 换行)"
+          placeholder={isLoading ? '思考中...' : '输入消息… (Enter 发送，Shift+Enter 换行)'}
           rows={1}
           className="flex-1 resize-none border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#07c160] disabled:bg-gray-50 max-h-32 overflow-y-auto"
           style={{ height: 'auto' }}
