@@ -81,7 +81,7 @@ export function ChatInterface({ conversation, onUpdateMessages }: Props) {
   return (
     <div className="flex flex-col flex-1 h-screen min-w-0 relative">
       {/* Header */}
-      <header className="bg-[#1c1c1e] text-white px-4 py-3 flex items-center justify-center shadow">
+      <header className="bg-[#1c1c1e] text-white px-4 py-[17px] flex items-center justify-center shadow">
         <h1 className="text-base font-medium flex items-center gap-1.5">
           {conversation.title}
           <span className="text-xs text-gray-400">▼</span>
