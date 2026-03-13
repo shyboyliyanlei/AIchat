@@ -54,9 +54,16 @@ export function useConversations() {
   const activeConversation = conversations.find(c => c.id === activeId) ?? conversations[0]
 
   const createConversation = useCallback(() => {
-    const conv = newConversation()
-    setConversations(prev => [conv, ...prev])
-    setActiveId(conv.id)
+    setConversations(prev => {
+      const empty = prev.find(c => c.messages.length === 0)
+      if (empty) {
+        setActiveId(empty.id)
+        return prev
+      }
+      const conv = newConversation()
+      setActiveId(conv.id)
+      return [conv, ...prev]
+    })
   }, [])
 
   const deleteConversation = useCallback((id: string) => {
