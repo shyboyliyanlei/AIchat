@@ -1,51 +1,52 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import type { KeyboardEvent } from 'react'
-import type { Message } from '../types'
+import type { Conversation, Message } from '../types'
 import { streamChat } from '../api'
 import { MessageBubble } from './MessageBubble'
 
-const STORAGE_KEY = 'aichat-messages'
-
-function loadMessages(): Message[] {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    return raw ? (JSON.parse(raw) as Message[]) : []
-  } catch {
-    return []
-  }
+interface Props {
+  conversation: Conversation
+  onUpdateMessages: (id: string, updater: (msgs: Message[]) => Message[]) => void
 }
 
-export function ChatInterface() {
-  const [messages, setMessages] = useState<Message[]>(loadMessages)
+export function ChatInterface({ conversation, onUpdateMessages }: Props) {
   const [input, setInput] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
+  const { id, messages } = conversation
+
+  // Auto-scroll on new messages
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(messages))
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages])
+
+  // Reset input when switching conversations
+  useEffect(() => {
+    setInput('')
+    setIsLoading(false)
+  }, [id])
 
   const sendMessage = useCallback(async () => {
     const trimmed = input.trim()
     if (!trimmed || isLoading) return
 
     const userMsg: Message = { role: 'user', content: trimmed, timestamp: Date.now() }
-    setMessages(prev => [...prev, userMsg])
+    onUpdateMessages(id, msgs => [...msgs, userMsg])
     setInput('')
     setIsLoading(true)
 
     const apiMessages = [...messages, userMsg].map(({ role, content }) => ({ role, content }))
 
     try {
-      setMessages(prev => [
-        ...prev,
+      onUpdateMessages(id, msgs => [
+        ...msgs,
         { role: 'assistant', content: '', timestamp: Date.now() },
       ])
 
       for await (const delta of streamChat(apiMessages)) {
-        setMessages(prev => {
-          const updated = [...prev]
+        onUpdateMessages(id, msgs => {
+          const updated = [...msgs]
           const last = { ...updated[updated.length - 1] }
           last.content += delta
           updated[updated.length - 1] = last
@@ -61,14 +62,14 @@ export function ChatInterface() {
       else if (raw.includes('500') || raw.includes('502') || raw.includes('503'))
         friendly = '服务暂时不可用，请稍后重试'
       else if (raw.includes('Missing VITE_ZHIPU_API_KEY')) friendly = '未配置 API Key'
-      setMessages(prev => [
-        ...prev,
+      onUpdateMessages(id, msgs => [
+        ...msgs,
         { role: 'assistant', content: `❌ ${friendly}`, timestamp: Date.now() },
       ])
     } finally {
       setIsLoading(false)
     }
-  }, [input, isLoading, messages])
+  }, [input, isLoading, messages, id, onUpdateMessages])
 
   const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) {
@@ -77,21 +78,11 @@ export function ChatInterface() {
     }
   }
 
-  const handleClear = () => {
-    setMessages([])
-  }
-
   return (
-    <div className="flex flex-col h-screen">
+    <div className="flex flex-col flex-1 h-screen min-w-0">
       {/* Header */}
-      <header className="bg-[#07c160] text-white px-4 py-3 flex justify-between items-center shadow">
-        <h1 className="text-base font-semibold">AI Chat</h1>
-        <button
-          onClick={handleClear}
-          className="text-sm bg-white/20 hover:bg-white/30 px-3 py-1 rounded-full transition-colors"
-        >
-          清空
-        </button>
+      <header className="bg-[#07c160] text-white px-4 py-3 flex items-center shadow">
+        <h1 className="text-base font-semibold truncate">{conversation.title}</h1>
       </header>
 
       {/* Message list */}
@@ -127,7 +118,8 @@ export function ChatInterface() {
           disabled={isLoading}
           placeholder={isLoading ? '思考中...' : '输入消息… (Enter 发送，Shift+Enter 换行)'}
           rows={1}
-          className="flex-1 resize-none border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#07c160] disabled:bg-gray-50 max-h-32 overflow-y-auto"
+          className="flex-1 resize-none border border-gray-300 rounded-lg px-3 py-2 text-sm
+                     focus:outline-none focus:border-[#07c160] disabled:bg-gray-50 max-h-32 overflow-y-auto"
           style={{ height: 'auto' }}
           onInput={e => {
             const el = e.currentTarget
@@ -138,7 +130,8 @@ export function ChatInterface() {
         <button
           onClick={sendMessage}
           disabled={isLoading || !input.trim()}
-          className="bg-[#07c160] text-white px-4 py-2 rounded-lg text-sm font-medium disabled:opacity-40 hover:bg-[#06ad56] transition-colors"
+          className="bg-[#07c160] text-white px-4 py-2 rounded-lg text-sm font-medium
+                     disabled:opacity-40 hover:bg-[#06ad56] transition-colors"
         >
           发送
         </button>
