@@ -53,10 +53,17 @@ export function ChatInterface() {
         })
       }
     } catch (err) {
-      const errorText = err instanceof Error ? err.message : '发生未知错误'
+      console.error('Chat error:', err)
+      const raw = err instanceof Error ? err.message : ''
+      let friendly = '网络异常，请稍后重试'
+      if (raw.includes('401')) friendly = 'API Key 无效，请检查配置'
+      else if (raw.includes('429')) friendly = '请求太频繁，请稍等片刻'
+      else if (raw.includes('500') || raw.includes('502') || raw.includes('503'))
+        friendly = '服务暂时不可用，请稍后重试'
+      else if (raw.includes('Missing VITE_ZHIPU_API_KEY')) friendly = '未配置 API Key'
       setMessages(prev => [
         ...prev,
-        { role: 'assistant', content: `❌ ${errorText}`, timestamp: Date.now() },
+        { role: 'assistant', content: `❌ ${friendly}`, timestamp: Date.now() },
       ])
     } finally {
       setIsLoading(false)
