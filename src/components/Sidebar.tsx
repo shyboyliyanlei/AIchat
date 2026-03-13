@@ -16,7 +16,7 @@ export function Sidebar({ conversations, activeId, onSelect, onNew, onDelete }: 
         <button
           onClick={onNew}
           className="w-full flex items-center gap-2 px-3 py-2 rounded-lg border border-white/20
-                     hover:bg-white/10 transition-colors text-sm"
+                     hover:bg-white/10 transition-colors text-sm font-medium"
         >
           <span className="text-lg leading-none">+</span>
           新建对话

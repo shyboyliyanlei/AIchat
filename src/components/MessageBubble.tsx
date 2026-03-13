@@ -19,13 +19,22 @@ export function MessageBubble({ message }: Props) {
   }
 
   return (
-    <div className={`flex mb-3 ${isUser ? 'justify-end' : 'justify-start'}`}>
-      <div className="relative group">
+    <div className={`flex mb-4 items-end gap-2 ${isUser ? 'flex-row-reverse' : 'flex-row'}`}>
+      {/* Avatar */}
+      {isUser ? (
+        <div className="w-8 h-8 rounded-full bg-gradient-to-br from-green-400 to-emerald-600 flex-shrink-0" />
+      ) : (
+        <div className="w-8 h-8 rounded-full bg-[#1c1c1e] text-white text-xs font-bold flex items-center justify-center flex-shrink-0">
+          AI
+        </div>
+      )}
+      {/* Bubble */}
+      <div className="relative group max-w-[70%]">
         <div
-          className={`max-w-[70%] rounded-2xl px-4 py-2 text-sm leading-relaxed ${
+          className={`rounded-2xl px-4 py-2 text-sm leading-relaxed ${
             isUser
               ? 'bg-[#07c160] text-white rounded-tr-sm'
-              : 'bg-white text-gray-800 rounded-tl-sm shadow-sm'
+              : 'bg-white text-gray-800 rounded-tl-sm shadow-sm border border-gray-100'
           }`}
         >
           <ReactMarkdown
